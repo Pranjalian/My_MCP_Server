@@ -10,8 +10,9 @@ export const ConfigSchema = z.object({
   GOOGLE_REDIRECT_URI: z.string().url("GOOGLE_REDIRECT_URI must be a valid URL"),
   GOOGLE_GMAIL_SCOPES: z.string().default('https://www.googleapis.com/auth/gmail.compose'),
   GOOGLE_DOCS_SCOPES: z.string().default('https://www.googleapis.com/auth/documents'),
-  TOKEN_STORE_TYPE: z.enum(['local']).default('local'),
+  TOKEN_STORE_TYPE: z.enum(['local', 'env']).default('env'),
   TOKEN_STORE_LOCATION: z.string().default('./tokens'),
+  GOOGLE_TOKENS_JSON: z.string().optional(),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

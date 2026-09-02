@@ -7,6 +7,7 @@ import type { Server as HttpServer } from 'node:http';
 
 import { configService } from '../config/config.js';
 import { LocalTokenStore } from '../auth/localTokenStore.js';
+import { EnvTokenStore } from '../auth/envTokenStore.js';
 import { GoogleOAuthService } from '../auth/googleOAuthService.js';
 import { GmailService } from '../services/gmailService.js';
 import { GoogleDocsFormattingService } from './../services/googleDocsFormattingService.js';
@@ -37,8 +38,14 @@ export class MCPServerApp {
 
   constructor() {
     // 1. Initialize auth
-    const tokenStoreLocation = configService.get('TOKEN_STORE_LOCATION');
-    const tokenStore = new LocalTokenStore(tokenStoreLocation);
+    const tokenStoreType = configService.get('TOKEN_STORE_TYPE');
+    let tokenStore;
+    if (tokenStoreType === 'env') {
+      tokenStore = new EnvTokenStore(configService.get('GOOGLE_TOKENS_JSON'));
+    } else {
+      const tokenStoreLocation = configService.get('TOKEN_STORE_LOCATION');
+      tokenStore = new LocalTokenStore(tokenStoreLocation);
+    }
     this.authService = new GoogleOAuthService(configService, tokenStore);
 
     // 2. Initialize services (dependency injection)

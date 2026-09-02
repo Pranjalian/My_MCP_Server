@@ -29,19 +29,18 @@ Railway will automatically detect the `Dockerfile` present in the root directory
 Your application likely relies on local `.env` files or credentials files (like `credentials.json` and `tokens.json`). In Railway, these should be securely passed as environment variables.
 1. Go to the **Variables** tab in your Railway project dashboard.
 2. Add all variables defined in your `.env.example` file.
-3. **Handling Credentials**: If your application expects a `credentials.json` file on the filesystem, you have two options:
-   - **Option A (Recommended)**: Refactor your code to accept Google credentials via environment variables (e.g., `GOOGLE_APPLICATION_CREDENTIALS_JSON` containing stringified JSON).
-   - **Option B**: Use Railway's variable substitution to create the file at runtime or mount a volume if you have persistent credentials.
+3. **Handling Credentials**: To support ephemeral environments, the application is configured to read your Google OAuth tokens directly from an environment variable. 
+   - Set `TOKEN_STORE_TYPE` to `env`.
+   - Copy the JSON content from your local `tokens/tokens.json` file.
+   - Paste it into a new Railway variable named `GOOGLE_TOKENS_JSON`.
+   This keeps tokens in memory during runtime and avoids the need for persistent filesystem volumes.
 
-### 5. Network & Transport Considerations (Crucial)
-MCP servers typically communicate over standard input/output (`stdio`) when run locally. However, when deployed remotely to a platform like Railway, the server needs to communicate over HTTP using Server-Sent Events (SSE) or WebSockets.
+### 5. Network & Transport Considerations
+MCP servers typically communicate over standard input/output (`stdio`) when run locally. However, when deployed remotely to a platform like Railway, the server communicates over HTTP using Server-Sent Events (SSE).
 
-*   **Action Required**: Ensure your `src/index.ts` is configured to start an HTTP server (e.g., using Express) and utilizes the `@modelcontextprotocol/sdk` SSE transport adapter.
-*   **Port Configuration**: Railway injects a `PORT` environment variable. Ensure your server listens on this dynamic port:
-    ```javascript
-    const PORT = process.env.PORT || 3000;
-    app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
-    ```
+*   **Transport Configuration**: Set the `MCP_TRANSPORT` environment variable to `http`.
+*   **Security**: The server requires an `API_KEY` for authentication. Generate a secure random string and save it as an `API_KEY` environment variable in Railway. Your client will need to pass this key in the `x-api-key` header or as a `?key=` query parameter.
+*   **Port Configuration**: The server is already configured to securely listen on `process.env.PORT` as injected by Railway.
 *   Once configured to listen on a port, Railway will automatically generate a public domain for your service (or you can set a custom domain in the **Settings** > **Networking** tab).
 
 ### 6. Verify Deployment
