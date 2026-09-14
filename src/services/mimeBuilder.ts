@@ -4,6 +4,7 @@ export class MimeBuilder {
   static buildMimeMessage(params: DraftEmailParams): string {
     const lines: string[] = [];
     
+    lines.push('From: me');
     lines.push(`To: ${params.to.join(', ')}`);
     
     if (params.cc && params.cc.length > 0) {
