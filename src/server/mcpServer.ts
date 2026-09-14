@@ -20,6 +20,7 @@ import { MCPError } from '../errors/errors.js';
 import { gmailCreateDraftTool } from '../tools/gmail/gmailCreateDraftTool.js';
 import { gmailSendEmailTool } from '../tools/gmail/gmailSendEmailTool.js';
 import { googleDocsAppendContentTool } from '../tools/google-docs/googleDocsAppendContentTool.js';
+import { googleDocsCreateDocumentTool } from '../tools/google-docs/googleDocsCreateDocumentTool.js';
 
 export class MCPServerApp {
   private authService: GoogleOAuthService;
@@ -75,6 +76,7 @@ export class MCPServerApp {
         gmailCreateDraftTool.definition,
         gmailSendEmailTool.definition,
         googleDocsAppendContentTool.definition,
+        googleDocsCreateDocumentTool.definition,
       ]
     }));
 
@@ -87,6 +89,8 @@ export class MCPServerApp {
           return await gmailSendEmailTool.handler(request.params.arguments, this.gmailService);
         case 'google_docs_append_content':
           return await googleDocsAppendContentTool.handler(request.params.arguments, this.googleDocsService);
+        case 'google_docs_create_document':
+          return await googleDocsCreateDocumentTool.handler(request.params.arguments, this.googleDocsService);
         default:
           throw new MCPError('UNKNOWN_TOOL', `Unknown tool: ${request.params.name}`);
       }
@@ -106,7 +110,7 @@ export class MCPServerApp {
       logger.info('MCP server started', {
         name: configService.get('MCP_SERVER_NAME'),
         transport,
-        tools: ['gmail_create_draft', 'gmail_send_email', 'google_docs_append_content']
+        tools: ['gmail_create_draft', 'gmail_send_email', 'google_docs_append_content', 'google_docs_create_document']
       });
       
     } else if (transport === 'http') {
@@ -158,7 +162,7 @@ export class MCPServerApp {
         logger.info('MCP server started', { 
           transport: 'http', 
           port,
-          tools: ['gmail_create_draft', 'gmail_send_email', 'google_docs_append_content']
+          tools: ['gmail_create_draft', 'gmail_send_email', 'google_docs_append_content', 'google_docs_create_document']
         });
       });
       

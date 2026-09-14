@@ -53,6 +53,11 @@ export const AppendContentSchema = z.object({
   content: z.array(ContentBlockSchema).min(1),
 });
 
+export const CreateDocumentSchema = z.object({
+  title: z.string().min(1),
+  content: z.array(ContentBlockSchema).optional(),
+});
+
 export type TextStyle = z.infer<typeof TextStyleSchema>;
 export type ParagraphStyle = z.infer<typeof ParagraphStyleSchema>;
 export type HeadingBlock = z.infer<typeof HeadingBlockSchema>;
@@ -61,10 +66,19 @@ export type BulletListBlock = z.infer<typeof BulletListBlockSchema>;
 export type NumberedListBlock = z.infer<typeof NumberedListBlockSchema>;
 export type ContentBlock = z.infer<typeof ContentBlockSchema>;
 export type AppendContentParams = z.infer<typeof AppendContentSchema>;
+export type CreateDocumentParams = z.infer<typeof CreateDocumentSchema>;
 
 export interface AppendResult {
   success: true;
   operation: 'google_docs_append_content';
   documentId: string;
+  message: string;
+}
+
+export interface CreateResult {
+  success: true;
+  operation: 'google_docs_create_document';
+  documentId: string;
+  documentUrl: string;
   message: string;
 }

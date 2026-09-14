@@ -93,4 +93,63 @@ export class GoogleDocsService {
       throw new MCPError('GOOGLE_DOCS_API_ERROR', `Failed to append content: ${error.message || 'Unknown error'}`);
     }
   }
+
+  async createDocument(params: import('../models/docs.models.js').CreateDocumentParams): Promise<import('../models/docs.models.js').CreateResult> {
+    try {
+      const validationErrors = this.documentValidator.validateCreateDocumentInput(params);
+      
+      if (validationErrors.length > 0) {
+        throw new MCPError(
+          'VALIDATION_ERROR',
+          `Validation failed: ${validationErrors.map(e => e.message).join(', ')}`
+        );
+      }
+
+      const authClient = await this.authService.getAuthenticatedClient();
+      const docs = google.docs({ version: 'v1', auth: authClient as any });
+
+      const response = await docs.documents.create({
+        requestBody: {
+          title: params.title
+        }
+      });
+
+      const documentId = response.data.documentId;
+      if (!documentId) {
+        throw new MCPError('GOOGLE_DOCS_API_ERROR', 'Failed to retrieve document ID after creation');
+      }
+
+      if (params.content && params.content.length > 0) {
+        await this.appendContent({
+          documentId,
+          content: params.content
+        });
+      }
+
+      this.loggerInstance.info('Created new Google Doc', {
+        documentId,
+        title: params.title
+      });
+
+      return {
+        success: true,
+        operation: 'google_docs_create_document',
+        documentId: documentId,
+        documentUrl: `https://docs.google.com/document/d/${documentId}/edit`,
+        message: 'Document created successfully' + (params.content ? ' and content appended' : '')
+      };
+    } catch (error: any) {
+      if (error instanceof MCPError) {
+        throw error;
+      }
+      this.loggerInstance.error('Failed to create Google Doc', error);
+      
+      const status = error.status || (error.response && error.response.status);
+      if (status === 401) {
+        throw new MCPError('AUTHENTICATION_ERROR', `Authentication failed`);
+      }
+      
+      throw new MCPError('GOOGLE_DOCS_API_ERROR', `Failed to create document: ${error.message || 'Unknown error'}`);
+    }
+  }
 }
