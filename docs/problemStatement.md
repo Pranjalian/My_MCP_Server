@@ -1727,3 +1727,13 @@ Google Docs
 The MCP server should remain completely independent of the identity, implementation, or framework of the AI agent using it.
 
 The final system should therefore be treated as a **Generic Google Workspace MCP Server**, with Gmail and Google Docs as the first supported integrations.
+
+---
+
+## Enhancements
+
+### 2026-12-01 — Gmail attachments
+
+**Need:** Send files (e.g. a SARIF report) by email, which the original text-only `gmail_send_email` could not do.
+
+**Change:** `gmail_send_email` and `gmail_create_draft` now accept optional attachments (filename, MIME type, base64 content), validated for count (10), total size (15 MB) and filename safety. Calls without attachments behave as before. No new Gmail permissions are required.

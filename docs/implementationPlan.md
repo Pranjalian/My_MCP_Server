@@ -2097,3 +2097,16 @@ This checklist must be fully satisfied before the implementation is considered c
 | 8     | `README.md`                                                  | Project documentation                |
 | 8     | `Dockerfile`                                                 | Container build                      |
 | 8     | `.dockerignore`                                              | Docker exclusions                    |
+
+
+---
+
+## Enhancements
+
+### 2026-12-01 — Gmail attachments
+
+- `gmail_send_email` and `gmail_create_draft` accept an optional `attachments` array of `{ filename, mimeType, contentBase64 }`.
+- `src/models/gmail.models.ts`: `AttachmentSchema` with validation (max 10 files, 15 MB total decoded, safe filenames, valid MIME type and base64).
+- `src/services/mimeBuilder.ts`: builds `multipart/mixed` (body + file parts) when attachments are present; unchanged single-part output otherwise.
+- Tests: `tests/unit/services/mimeBuilder.test.ts`.
+- No change to Gmail OAuth scopes, tokens or Railway variables.
