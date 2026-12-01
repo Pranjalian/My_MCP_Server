@@ -9,7 +9,8 @@ export const gmailSendEmailTool = {
 ⚠️ WARNING: This operation SENDS a real email and cannot be undone.
 Only invoke this tool when you have high confidence the user wants the email sent.
 If unsure, use gmail_create_draft instead to save a draft for review.
-The email will appear in the recipient's inbox immediately after sending.`,
+The email will appear in the recipient's inbox immediately after sending.
+Supports optional file attachments via the "attachments" array (filename, mimeType, base64 contentBase64).`,
     inputSchema: {
       type: 'object',
       properties: {

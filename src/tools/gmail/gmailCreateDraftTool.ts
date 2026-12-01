@@ -8,7 +8,8 @@ export const gmailCreateDraftTool = {
     description: `Creates a Gmail draft without sending it.
 Use this tool to compose an email draft that can be reviewed before sending.
 This operation does NOT send the email — it only saves it as a draft.
-The draft can later be found in the user's Gmail Drafts folder.`,
+The draft can later be found in the user's Gmail Drafts folder.
+Supports optional file attachments via the "attachments" array (filename, mimeType, base64 contentBase64).`,
     inputSchema: {
       type: 'object',
       properties: {

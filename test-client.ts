@@ -50,8 +50,17 @@ async function testRemoteServer() {
       name: "gmail_send_email",
       arguments: {
         to: ["cctobrahma@gmail.com"],
-        subject: "Hello!",
-        body: "Hello!"
+        subject: "Hello! (SARIF attachment test)",
+        body: "Hello!",
+        attachments: [{
+          filename: "test-report.sarif",
+          mimeType: "application/sarif+json",
+          contentBase64: Buffer.from(JSON.stringify({
+            version: "2.1.0",
+            $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+            runs: [{ tool: { driver: { name: "test-tool", version: "1.0" } }, results: [] }]
+          })).toString("base64")
+        }]
       }
     });
     console.log("Result:", JSON.stringify(result, null, 2));

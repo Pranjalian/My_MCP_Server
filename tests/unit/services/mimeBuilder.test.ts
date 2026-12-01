@@ -4,7 +4,7 @@ import { EmailValidator } from '../../../src/validation/emailValidator.js';
 
 const base = { to: ['a@example.com'], subject: 'Hi', body: 'Hello' };
 const sarif = Buffer.from('{"version":"2.1.0","runs":[]}').toString('base64');
-const att = { filename: 'results.sarif', mimeType: 'application/json', contentBase64: sarif };
+const att = { filename: 'results.sarif', mimeType: 'application/sarif+json', contentBase64: sarif };
 
 describe('MimeBuilder', () => {
   it('builds single-part message without attachments (unchanged)', () => {
