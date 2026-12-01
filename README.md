@@ -95,12 +95,20 @@ npm run dev
 
 ### `gmail_create_draft`
 Creates a draft email in your Gmail account.
-- **Parameters**: `to` (array of strings), `cc` (optional), `bcc` (optional), `subject` (string), `body` (string - HTML support).
+- **Parameters**: `to` (array of strings), `cc` (optional), `bcc` (optional), `subject` (string), `body` (string - HTML support), `attachments` (optional, see below).
 
 ### `gmail_send_email`
 Sends an email directly from your Gmail account. 
 ⚠️ **Warning**: Use with caution, this sends real emails immediately.
-- **Parameters**: `to` (array of strings), `cc` (optional), `bcc` (optional), `subject` (string), `body` (string - HTML support).
+- **Parameters**: `to` (array of strings), `cc` (optional), `bcc` (optional), `subject` (string), `body` (string - HTML support), `attachments` (optional, see below).
+
+#### Attachments (both Gmail tools)
+`attachments` is an optional array of `{ filename, mimeType, contentBase64 }`. When present, a `multipart/mixed` message is built; without it the message is single-part as before.
+- `filename`: max 255 chars, no control characters, slashes, backslashes or quotes.
+- `mimeType`: e.g. `application/json` (a SARIF file can use this).
+- `contentBase64`: standard base64 of the file bytes.
+- Limits: at most 10 attachments, 15 MB total decoded.
+- No additional Gmail OAuth scopes are required.
 
 ### `google_docs_append_content`
 Appends formatted content (headings, paragraphs, lists) to the end of an existing Google Doc.

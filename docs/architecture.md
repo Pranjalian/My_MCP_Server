@@ -432,9 +432,15 @@ Error response contract:
   "body":    { "type": "string",  "required": true  },
   "cc":      { "type": "array",   "items": "string", "required": false },
   "bcc":     { "type": "array",   "items": "string", "required": false },
-  "isHtml":  { "type": "boolean", "required": false, "default": false  }
+  "isHtml":  { "type": "boolean", "required": false, "default": false  },
+  "attachments": {
+    "type": "array", "required": false, "maxItems": 10,
+    "items": { "filename": "string", "mimeType": "string", "contentBase64": "string" }
+  }
 }
 ```
+
+When `attachments` is present, `MimeBuilder` emits a `multipart/mixed` message (body part + one base64 part per file). Limits: 10 files, 15 MB total decoded; filenames reject control characters, slashes and quotes.
 
 **Success Response:**
 
@@ -617,7 +623,8 @@ DraftEmailParams
 ├── body:    string        (required)
 ├── cc:      string[]      (optional)
 ├── bcc:     string[]      (optional)
-└── isHtml:  boolean       (optional, default: false)
+├── isHtml:  boolean       (optional, default: false)
+└── attachments: { filename, mimeType, contentBase64 }[]  (optional, max 10, 15 MB total)
 
 SendEmailParams
 ├── (same as DraftEmailParams)
